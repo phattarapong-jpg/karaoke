@@ -1,0 +1,28 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จอคาราโอเกะ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+main{display:grid;grid-template-columns:1fr 320px;gap:16px;padding:16px;height:100vh}
+#stage{position:relative;background:#000;border-radius:16px;overflow:hidden;min-height:300px}
+#stage iframe{width:100%;height:100%}
+#cover{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--panel);padding:20px}
+#cover[hidden]{display:none}#big{font-size:clamp(2rem,6vw,6rem);font-weight:800;color:var(--sun)}
+section{display:flex;flex-direction:column;min-width:0}aside{overflow:auto}#qr{width:220px;padding:10px;background:#fff;border-radius:12px}
+#bar{display:flex;gap:12px;align-items:center;padding-top:10px}#now{flex:1;font-size:1.3rem}
+@media(max-width:800px){main{grid-template-columns:1fr;height:auto}}
+</style>
+<main>
+<section style="min-height:0">
+  <div id="stage" style="flex:1"><div id="yt"></div>
+    <div id="cover"><div id="big">คาราโอเกะ</div><p id="sub">กดปุ่มเพื่อเปิดเสียงและไมค์</p><input id="pin" type="password" placeholder="PIN ผู้ดูแล"><button id="start">เริ่มระบบ</button></div></div>
+  <div id="bar"><div id="now"></div>
+    <label id="guideBox" hidden>เสียงร้องนำ <input id="guide" type="range" min="0" max="1" step="0.05" value="0"></label>
+    <button id="pause">หยุด/เล่น</button><button id="skip">ข้ามเพลง</button><label>เพลงที่แยกเสียงแล้ว (เลือก 2 ไฟล์)<input id="local" type="file" accept="audio/*" multiple></label></div>
+</section>
+<aside><h2>สแกนเพื่อจองคิว</h2><div id="qr"></div>
+  <h2>คิวถัดไป</h2><ol id="queue"></ol><h2>คะแนนสูงสุด</h2><ol id="scores"></ol></aside>
+</main>
+<audio id="music"></audio><audio id="vocals"></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="config.js"></script><script src="common.js"></script><script src="screen.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>

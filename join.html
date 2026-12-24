@@ -1,0 +1,48 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จองคิวร้องเพลง</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>body{max-width:520px;margin:auto;padding:16px}#results div{display:flex;gap:8px;margin:8px 0;cursor:pointer;align-items:center}#results button{text-align:left;flex:1;background:var(--panel);color:var(--ink)}summary{margin-top:20px;cursor:pointer}li button{margin-left:6px;padding:0 .5em}</style>
+<h1>จองคิวร้องเพลง</h1>
+<input id="name" maxlength="30" placeholder="ชื่อของคุณ">
+<input id="q" placeholder="ค้นหาชื่อเพลงหรือศิลปิน"><button id="find">ค้นหา</button>
+<div id="results"></div>
+<input id="link" placeholder="หรือวางลิงก์ YouTube"><button id="add">จองคิว</button>
+<p id="msg" role="status"></p>
+<h2>กำลังร้อง</h2><p id="now"></p><h2>คิว</h2><ol id="queue"></ol>
+<details><summary>ผู้ดูแล: จัดการคิว</summary>
+  <input id="pin" type="password" inputmode="numeric" placeholder="PIN ผู้ดูแล">
+  <button id="skip">ข้ามเพลงปัจจุบัน</button></details>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+const say = t => $("#msg").textContent = t;
+const run = f => async () => { try { await f(); } catch (e) { say(e.message); alert(e.message); } };
+$("#name").value = localStorage.getItem("name") || "";
+async function book(link) {
+  const name = $("#name").value; localStorage.setItem("name", name);
+  const r = await api("add", {name, link});
+  say("จองแล้ว คิวที่ " + r.position); $("#link").value = ""; $("#results").replaceChildren(); poll();
+}
+$("#add").onclick = run(() => book($("#link").value));
+$("#find").onclick = run(async () => {
+  const list = await api("search", {q: $("#q").value});
+  $("#results").replaceChildren(...list.map(v => {
+    const row = el("div"), img = el("img"); img.src = v.thumb; img.alt = "";
+    const title = new DOMParser().parseFromString(v.title, "text/html").body.textContent;
+    row.append(img, el("button", title, run(() => book("https://youtu.be/" + v.id))));
+    return row;
+  }));
+});
+const act = (action, id) => run(async () => { await api(action, {id, pin: $("#pin").value}); poll(); });
+$("#skip").onclick = act("skip");
+async function poll() {
+  const s = await api("state");
+  $("#now").textContent = s.current ? label(s.current) : "ยังไม่มีคนร้อง";
+  $("#queue").replaceChildren(...s.queue.map(x => {
+    const li = el("li", label(x));
+    if ($("#pin").value) li.append(el("button", "เลื่อนขึ้น", act("up", x.id)), el("button", "ลบ", act("remove", x.id)));
+    return li;
+  }));
+}
+poll(); setInterval(() => document.hidden || poll(), 10000);
+</script>
